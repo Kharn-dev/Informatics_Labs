@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="400" viewBox="0 0 1420 400" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000"/></marker><marker id="arrowOpen" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10" fill="none" stroke="#000" stroke-width="1.2"/></marker><marker id="circleStart" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="4" fill="none" stroke="#000" stroke-width="1.2"/></marker></defs>
+<rect width="1420" height="400" fill="#ffffff"/>
+<g id="Participant_1">
+<rect x="0" y="20" width="1420" height="360" fill="#ffffff" stroke="#000" stroke-width="1.35"/>
+<rect x="0" y="20" width="30" height="360" fill="#ececec" stroke="#000" stroke-width="1.35"/>
+<text transform="translate(15.0 200.0) rotate(-90)" font-size="15.0" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="#000">Скоринг заявки</text>
+</g>
+<g id="DataObjectReference_9">
+<path d="M 360 53.0 h 18 l 12 12 v 28 h -30 z" fill="#fff" stroke="#000" stroke-width="1.35"/>
+<path d="M 378 53.0 v 12 h 12" fill="none" stroke="#000" stroke-width="1"/>
+<text x="375.0" y="108.0" font-size="12.5" text-anchor="middle" fill="#000">Данные клиента</text>
+</g>
+<path d="M 253.0 166.0 L 350.0 166.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 512.0 166.0 L 550.0 166.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 712.0 166.0 L 805.0 166.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 857.0 166.0 L 950.0 166.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<rect x="862.5" y="150.0" width="81.9" height="13.0" fill="#ffffff"/>
+<text x="903.5" y="160.0" font-size="11.5" text-anchor="middle" fill="#000">балл ≥ 0,62</text>
+<path d="M 857.0 166.0 L 903.5 166.0 L 903.5 302.0 L 950.0 302.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<rect x="908.5" y="227.5" width="81.9" height="13.0" fill="#ffffff"/>
+<text x="949.5" y="237.5" font-size="11.5" text-anchor="middle" fill="#000">балл &lt; 0,62</text>
+<path d="M 1112.0 166.0 L 1209.0 166.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<path d="M 1112.0 302.0 L 1209.0 302.0" stroke="#000" stroke-width="1.3" fill="none" marker-end="url(#arrow)"/>
+<g id="Event_1">
+<circle cx="231.0" cy="166.0" r="22.0" fill="#fff" stroke="#000" stroke-width="1.35"/>
+<g><rect x="222.0" y="160.0" width="18" height="12" fill="#fff" stroke="#000" stroke-width="1"/><path d="M 222.0 160.0 l 9 6.5 l 9 -6.5" fill="none" stroke="#000" stroke-width="1"/></g>
+<text x="231.0" y="201.0" font-size="12.5" text-anchor="middle" fill="#000">Заявка</text>
+<text x="231.0" y="215.0" font-size="12.5" text-anchor="middle" fill="#000">получена</text>
+</g>
+<g id="Activity_2">
+<rect x="350" y="125.0" width="162" height="82" rx="8" ry="8" fill="#ffffff" stroke="#000" stroke-width="1.35"/>
+<g><polygon points="368.20,138.00 365.28,140.28 363.00,143.20 360.72,140.28 357.80,138.00 360.72,135.72 363.00,132.80 365.28,135.72" fill="none" stroke="#000" stroke-width="1"/><circle cx="363" cy="138.0" r="2.1" fill="none" stroke="#000" stroke-width="1"/></g>
+<text x="431.0" y="166.75" font-size="14.5" text-anchor="middle" fill="#000">Загрузить данные</text>
+</g>
+<g id="Activity_3">
+<rect x="550" y="125.0" width="162" height="82" rx="8" ry="8" fill="#ffffff" stroke="#000" stroke-width="1.35"/>
+<g><path d="M 556 131.0 h 12 v 9 l -4 -3 h -8 z" fill="none" stroke="#000" stroke-width="1.1"/><path d="M 558 134.0 h 8 M 558 136.5 h 8 M 558 139.0 h 5" stroke="#000" stroke-width="0.9"/></g>
+<text x="631.0" y="166.75" font-size="14.5" text-anchor="middle" fill="#000">Рассчитать балл</text>
+</g>
+<g id="Gateway_4">
+<polygon points="831.0,140.0 857.0,166.0 831.0,192.0 805.0,166.0" fill="#fff" stroke="#000" stroke-width="1.35"/>
+<path d="M 820.08 155.08 L 841.92 176.92 M 841.92 155.08 L 820.08 176.92" stroke="#000" stroke-width="1.6" fill="none"/>
+</g>
+<g id="Activity_5">
+<rect x="950" y="125.0" width="162" height="82" rx="8" ry="8" fill="#ffffff" stroke="#000" stroke-width="1.35"/>
+<g><polygon points="968.20,138.00 965.28,140.28 963.00,143.20 960.72,140.28 957.80,138.00 960.72,135.72 963.00,132.80 965.28,135.72" fill="none" stroke="#000" stroke-width="1"/><circle cx="963" cy="138.0" r="2.1" fill="none" stroke="#000" stroke-width="1"/></g>
+<text x="1031.0" y="166.75" font-size="14.5" text-anchor="middle" fill="#000">Рекомендовать</text>
+</g>
+<g id="Activity_6">
+<rect x="950" y="261.0" width="162" height="82" rx="8" ry="8" fill="#ffffff" stroke="#000" stroke-width="1.35"/>
+<g><polygon points="968.20,274.00 965.28,276.28 963.00,279.20 960.72,276.28 957.80,274.00 960.72,271.72 963.00,268.80 965.28,271.72" fill="none" stroke="#000" stroke-width="1"/><circle cx="963" cy="274.0" r="2.1" fill="none" stroke="#000" stroke-width="1"/></g>
+<text x="1031.0" y="302.75" font-size="14.5" text-anchor="middle" fill="#000">Отклонить</text>
+</g>
+<g id="Event_7">
+<circle cx="1231.0" cy="166.0" r="22.0" fill="#fff" stroke="#000" stroke-width="3.2"/>
+<text x="1231.0" y="201.0" font-size="12.5" text-anchor="middle" fill="#000">Рекомендовано</text>
+</g>
+<g id="Event_8">
+<circle cx="1231.0" cy="302.0" r="22.0" fill="#fff" stroke="#000" stroke-width="3.2"/>
+<text x="1231.0" y="337.0" font-size="12.5" text-anchor="middle" fill="#000">Не рекомендовано</text>
+</g>
+</svg>

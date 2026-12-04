@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Доска «СДО ГУАП: общее рабочее пространство»</title>
+<style>
+  :root {
+    --board: #f1f0ee;
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #d6d3cf;
+    --brand: #4a6cf7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--board); }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+         color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  .canvas { position: relative; width: 3400px; height: 2270px; overflow: hidden;
+            background:
+              radial-gradient(circle at 1px 1px, #dcdad6 1px, transparent 0) 0 0 / 26px 26px,
+              var(--board); }
+
+  /* ---------- панель доски ---------- */
+  .topbar { position: absolute; left: 0; top: 0; width: 3400px; height: 64px;
+            background: #fff; border-bottom: 1px solid #e6e3df; display: flex;
+            align-items: center; gap: 20px; padding: 0 26px; z-index: 30; }
+  .topbar__mark { width: 30px; height: 30px; border-radius: 8px; background: #ffd02f;
+                  display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #1f2328; }
+  .topbar__title { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  .topbar__sub { font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .topbar__tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .tool { width: 38px; height: 38px; border-radius: 9px; border: 1px solid #e6e3df;
+          background: #fff; display: grid; place-items: center; color: #4b5563; }
+  .tool--on { background: #eef2ff; border-color: #c7d2fe; color: #3b5bdb; }
+  .avatars { display: flex; margin-left: 8px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff;
+            display: grid; place-items: center; font-size: 12px; font-weight: 700;
+            color: #fff; margin-left: -10px; }
+  .share { margin-left: 12px; padding: 9px 18px; border-radius: 9px; background: var(--brand);
+           color: #fff; font-size: 14px; font-weight: 600; }
+
+  /* ---------- фреймы ---------- */
+  .frame { position: absolute; background: #fff; border: 1px solid #e2dfdb;
+           border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+  .frame__title { position: absolute; left: 2px; top: -30px; font-size: 15px;
+                  font-weight: 650; color: #374151; letter-spacing: .01em; }
+  .frame__note { position: absolute; right: 2px; top: -28px; font-size: 12.5px;
+                 color: var(--muted); }
+
+  /* ---------- стикеры ---------- */
+  .sticky { position: absolute; width: 262px; min-height: 186px; padding: 14px 16px 12px;
+            border-radius: 6px; box-shadow: 2px 6px 14px rgba(16,24,40,.14);
+            display: flex; flex-direction: column; }
+  .sticky--yellow { background: #fff59d; }
+  .sticky--orange { background: #ffcf8b; }
+  .sticky--pink   { background: #ffb3c7; }
+  .sticky--blue   { background: #a7d8ff; }
+  .sticky--green  { background: #b8e6a3; }
+  .sticky__head { display: flex; justify-content: space-between; align-items: center;
+                  font-size: 11px; font-weight: 700; color: rgba(31,35,40,.55); }
+  .sticky__prio { padding: 2px 7px; border-radius: 999px; background: rgba(31,35,40,.10); }
+  .sticky__text { margin: 10px 0 auto; font-size: 15px; line-height: 1.34;
+                  font-weight: 600; color: #23272f; }
+  .sticky__author { margin-top: 12px; font-size: 12px; color: rgba(31,35,40,.62); }
+
+  /* ---------- скриншот AS-IS ---------- */
+  .shot { position: absolute; border: 1px solid #d9d6d2; border-radius: 8px;
+          overflow: hidden; background: #fff; box-shadow: 0 6px 18px rgba(16,24,40,.10); }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover;
+              object-position: top center; }
+  .shot__label { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px;
+                 border-radius: 6px; background: rgba(17,24,39,.82); color: #fff;
+                 font-size: 12px; letter-spacing: .02em; }
+
+  /* ---------- референсы ---------- */
+  .ref { position: absolute; width: 362px; height: 300px; padding: 16px 18px;
+         background: #fff; border: 1px solid #e2dfdb; border-radius: 10px;
+         box-shadow: 0 2px 8px rgba(16,24,40,.06); }
+  .ref__name { font-size: 15px; font-weight: 700; }
+  .ref__pattern { margin-top: 3px; font-size: 12.5px; color: var(--brand); font-weight: 600; }
+  .ref__why { margin-top: 8px; font-size: 12.5px; line-height: 1.38; color: #4b5563; }
+  .ref__author { position: absolute; left: 18px; bottom: 12px; font-size: 11.5px; color: #9ca3af; }
+  .ref__box { margin-top: 10px; height: 118px; border-radius: 8px; background: #f7f7f6;
+              border: 1px solid #ecebe8; padding: 10px; overflow: hidden; }
+
+  .ri { display: flex; gap: 8px; height: 100%; }
+  .ri--col { flex-direction: column; gap: 7px; }
+  .ri-side { width: 42px; border-radius: 5px; background: #e9e7e3; padding: 6px 5px;
+             display: flex; flex-direction: column; gap: 5px; }
+  .ri-side i { height: 5px; border-radius: 3px; background: #cfccc6; }
+  .ri-side i.on { background: var(--brand); }
+  .ri-main { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .ri-main b { height: 9px; width: 60%; border-radius: 3px; background: #d6d3ce; }
+  .ri-main span { height: 6px; border-radius: 3px; background: #e4e1dc; }
+  .ri-main span.w70 { width: 70%; }
+  .ri-bar { height: 10px; border-radius: 6px; background: #e4e1dc; overflow: hidden; }
+  .ri-bar b { display: block; height: 100%; background: #7c9cf5; }
+  .ri-cards { display: flex; gap: 6px; }
+  .ri-cards span { flex: 1; height: 40px; border-radius: 5px; background: #e9e7e3; }
+  .ri-row { display: flex; align-items: center; gap: 6px; height: 18px; }
+  .ri-row i { width: 10px; height: 10px; border-radius: 50%; background: #d6d3ce; }
+  .ri-row em { flex: 1; height: 6px; border-radius: 3px; background: #e4e1dc; }
+  .ri-row u { width: 26px; height: 10px; border-radius: 5px; background: #e4e1dc; }
+  .ri-row u.r { background: #f4a3a3; }
+  .ri-row u.a { background: #f6cd8b; }
+  .ri-row u.g { background: #a9dd9a; }
+  .ri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; height: 100%; }
+  .ri-grid span { background: #e9e7e3; border-radius: 5px; }
+  .ri-grid span.tall { background: #d9d6d1; }
+  .ri-dots { display: flex; gap: 5px; }
+  .ri-dots i { width: 14px; height: 14px; border-radius: 50%; background: #7c9cf5; }
+  .ri-dots i.off { background: #e4e1dc; }
+
+  /* ---------- экраны TO-BE ---------- */
+  .screen { position: absolute; width: 404px; height: 548px; background: #fff;
+            border: 1px solid #d9d6d2; border-radius: 12px;
+            box-shadow: 0 8px 22px rgba(16,24,40,.10); }
+  .screen__body { position: relative; width: 100%; height: 100%; overflow: hidden;
+                  border-radius: 12px; }
+  .screen__cap { position: absolute; left: 0; right: 0; bottom: -46px; text-align: center; }
+  .screen__cap b { display: block; font-size: 15px; }
+  .screen__cap span { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .screen__tag { position: absolute; right: 10px; top: 10px; padding: 3px 9px;
+                 border-radius: 999px; background: #eef2ff; color: #3b5bdb;
+                 font-size: 11.5px; font-weight: 700; z-index: 2; }
+
+  .wf-bar { height: 42px; background: #f7f7f6; border-bottom: 1px solid #eceae7;
+            display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+  .wf-logo { width: 18px; height: 18px; border-radius: 5px; background: #4a6cf7; }
+  .wf-search { flex: 1; height: 20px; border-radius: 5px; background: #ecebe8; }
+  .wf-ava { width: 22px; height: 22px; border-radius: 50%; background: #cfccc6; }
+  .wf-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; }
+  .wf-body--phone { padding-bottom: 46px; }
+  .wf-h1 { font-size: 15px; font-weight: 700; color: #1f2328; }
+  .wf-h1--sm { font-size: 13px; }
+  .wf-progress { height: 9px; border-radius: 6px; background: #ecebe8; overflow: hidden; }
+  .wf-progress__fill { height: 100%; background: #7c9cf5; }
+  .wf-meta { font-size: 10.5px; color: #8a8f98; }
+  .wf-card { border: 1px solid #ecebe8; border-radius: 8px; padding: 9px 10px;
+             display: flex; flex-direction: column; gap: 6px; background: #fcfcfb; }
+  .wf-card--accent { border-color: #c7d2fe; background: #f5f7ff; }
+  .wf-kicker { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: #8a8f98; }
+  .wf-line { height: 7px; border-radius: 3px; background: #e4e1dc; }
+  .wf-line--bold { height: 9px; background: #d6d3ce; width: 72%; }
+  .wf-line--short { width: 48%; }
+  .wf-btn { margin-top: 2px; height: 26px; border-radius: 6px; background: #4a6cf7;
+            color: #fff; font-size: 10.5px; font-weight: 600; display: grid;
+            place-items: center; }
+  .wf-row { display: flex; align-items: center; gap: 7px; }
+  .wf-dot { width: 8px; height: 8px; border-radius: 50%; background: #cfccc6; flex: none; }
+  .wf-dot--red { background: #ef7a7a; }
+  .wf-dot--amber { background: #f2b95c; }
+  .wf-dot--green { background: #7cc46a; }
+  .wf-chip { margin-left: auto; padding: 2px 7px; border-radius: 999px;
+             background: #ecebe8; font-size: 9.5px; color: #5b616b; white-space: nowrap; }
+  .wf-chip--red { background: #fde2e2; color: #b42318; }
+  .wf-chip--amber { background: #fdf0d5; color: #b54708; }
+  .wf-chip--green { background: #e3f3dd; color: #3f7a2e; }
+  .wf-chip.is-on { background: #dfe7ff; color: #2f49b3; }
+  .wf-tabs { display: flex; gap: 6px; margin-top: 2px; }
+  .wf-tabs span { padding: 5px 10px; border-radius: 6px; background: #f2f1ee;
+                  font-size: 10px; color: #6b7280; }
+  .wf-tabs span.is-on { background: #dfe7ff; color: #2f49b3; font-weight: 600; }
+  .wf-filters { display: flex; gap: 6px; }
+  .wf-section { margin-top: 4px; font-size: 10px; font-weight: 700; color: #6b7280;
+                letter-spacing: .04em; text-transform: uppercase; }
+  .wf-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px;
+             border: 1px solid #ecebe8; border-radius: 6px; }
+  .wf-item .wf-line { flex: 1; }
+  .wf-crumb { font-size: 9.5px; color: #8a8f98; }
+  .wf-badges { display: flex; gap: 6px; }
+  .wf-badges .wf-chip { margin-left: 0; }
+  .wf-drop { height: 52px; border: 1.5px dashed #c9c6c1; border-radius: 8px;
+             display: grid; place-items: center; font-size: 10px; color: #9aa0a8;
+             background: #fbfbfa; }
+  .wf-grade { display: flex; align-items: baseline; gap: 4px; }
+  .wf-grade__num { font-size: 34px; font-weight: 800; color: #2f49b3; line-height: 1; }
+  .wf-grade__of { font-size: 13px; color: #8a8f98; }
+  .wf-chart { display: flex; align-items: flex-end; gap: 6px; height: 64px;
+              padding: 8px; border: 1px solid #ecebe8; border-radius: 8px; }
+  .wf-chart span { flex: 1; background: #c7d2fe; border-radius: 3px 3px 0 0; }
+  .wf-nav { position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+            background: #fff; border-top: 1px solid #eceae7; display: flex;
+            justify-content: space-around; align-items: center; }
+  .wf-nav span { width: 22px; height: 22px; border-radius: 6px; background: #ecebe8; }
+  .wf-nav span.is-on { background: #4a6cf7; }
+
+  /* ---------- соединители ---------- */
+  .wires { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; }
+
+  /* ---------- легенда ---------- */
+  .legend { position: absolute; background: #fff; border: 1px solid #e2dfdb;
+            border-radius: 10px; padding: 18px 20px; width: 660px;
+            box-shadow: 0 2px 8px rgba(16,24,40,.06); }
+  .legend__title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .legend__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 18px; }
+  .legend__row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #4b5563; }
+  .lg-dot { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .lg-dot--y { background: #fff59d; }
+  .lg-dot--o { background: #ffcf8b; }
+  .lg-dot--p { background: #ffb3c7; }
+  .lg-dot--b { background: #a7d8ff; }
+  .lg-dot--g { background: #b6e3a1; }
+  .lg-dot--w { background: #fff; border: 1px solid #d9d6d2; }
+
+  .note { position: absolute; width: 520px; padding: 16px 18px; border-radius: 10px;
+          background: #fff8e1; border: 1px solid #f0d98a; font-size: 13.5px;
+          line-height: 1.45; color: #4a3f1d; }
+  .note b { display: block; margin-bottom: 6px; font-size: 14px; }
+  .note__author { margin-top: 10px; font-size: 11.5px; color: #8a7b4a; }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="topbar">
+    <div class="topbar__mark">M</div>
+    <div>
+      <span class="topbar__title">СДО ГУАП: общее рабочее пространство</span>
+      <span class="topbar__sub">Лабораторная работа 6 · команда: Морозов И. С.</span>
+    </div>
+    <div class="topbar__tools">
+      <div class="tool tool--on" title="Выбрать">▲</div>
+      <div class="tool" title="Стикер">▮</div>
+      <div class="tool" title="Текст">T</div>
+      <div class="tool" title="Связь">↗</div>
+      <div class="tool" title="Фрейм">▢</div>
+      <div class="avatars">
+        <div class="avatar" style="background:#e0577b">М</div>
+      </div>
+      <div class="share">Поделиться</div>
+    </div>
+  </div>
+
+<div class="frame" style="left:60px;top:150px;width:1180px;height:1180px"></div>
+<div class="frame__title" style="left:60px;top:120px">1 · AS-IS — СДО ГУАП, страница задания</div>
+<div class="frame__note" style="left:820px;top:122px">скриншоты рабочей области · 1440 и 390 px</div>
+<div class="shot" style="left:90px;top:190px;width:660px;height:520px"><img src="../screens/asis-desktop.png" alt="Страница задания в СДО ГУАП"><span class="shot__label">десктоп 1440 × 1800</span></div>
+<div class="shot" style="left:772px;top:190px;width:212px;height:520px"><img src="../screens/asis-mobile.png" alt="Та же страница на телефоне"><span class="shot__label">мобильный 390</span></div>
+
+    <div class="sticky sticky--yellow" style="left:90px;top:760px;transform:rotate(-1.4deg)">
+      <div class="sticky__head"><span class="sticky__prio">P1</span><span class="sticky__num">01</span></div>
+      <p class="sticky__text">По курсу нет поиска и оглавления: нужный элемент ищется вручную по длинной ленте из 30+ пунктов</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--orange" style="left:372px;top:760px;transform:rotate(1.2deg)">
+      <div class="sticky__head"><span class="sticky__prio">P1</span><span class="sticky__num">02</span></div>
+      <p class="sticky__text">Переход между элементами — только ссылки «предыдущий / следующий» в самом низу страницы</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--yellow" style="left:654px;top:760px;transform:rotate(-0.8deg)">
+      <div class="sticky__head"><span class="sticky__prio">P2</span><span class="sticky__num">03</span></div>
+      <p class="sticky__text">Статус задания не виден в общем списке: чтобы узнать, сдано ли, нужно открыть каждый элемент</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--pink" style="left:936px;top:760px;transform:rotate(1.6deg)">
+      <div class="sticky__head"><span class="sticky__prio">P2</span><span class="sticky__num">04</span></div>
+      <p class="sticky__text">Нет индикатора прогресса курса — непонятно, сколько осталось до конца модуля</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--orange" style="left:90px;top:986px;transform:rotate(-1.1deg)">
+      <div class="sticky__head"><span class="sticky__prio">P2</span><span class="sticky__num">05</span></div>
+      <p class="sticky__text">Дедлайны не собраны в одном месте; о сроках напоминает только календарь в боковой колонке</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--blue" style="left:372px;top:986px;transform:rotate(0.9deg)">
+      <div class="sticky__head"><span class="sticky__prio">P3</span><span class="sticky__num">06</span></div>
+      <p class="sticky__text">На мобильном страница сжимается в узкую колонку, кнопки мелкие, список вариантов растягивается на несколько экранов</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--green" style="left:654px;top:986px;transform:rotate(-1.5deg)">
+      <div class="sticky__head"><span class="sticky__prio">P3</span><span class="sticky__num">07</span></div>
+      <p class="sticky__text">Тёмную тему приходится включать расширением браузера: сама платформа её не предлагает</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="sticky sticky--pink" style="left:936px;top:986px;transform:rotate(1.3deg)">
+      <div class="sticky__head"><span class="sticky__prio">P3</span><span class="sticky__num">08</span></div>
+      <p class="sticky__text">Служебные блоки («Состояние ответа», «Номер попытки») дублируются и занимают место до кнопки «Добавить ответ»</p>
+      <div class="sticky__author">— Морозов И. С.</div>
+    </div>
+<div class="frame" style="left:60px;top:1390px;width:1180px;height:760px"></div>
+<div class="frame__title" style="left:60px;top:1360px">2 · Референсы — что уже придумали другие</div>
+<div class="frame__note" style="left:800px;top:1362px">поиск по Pinterest, сайтам продуктов</div>
+
+    <div class="ref" style="left:90px;top:1432px">
+      <div class="ref__name">Notion</div>
+      <div class="ref__pattern">Боковая навигация + оглавление страницы</div>
+      <div class="ref__box"><div class="ri"><div class="ri-side"><i></i><i></i><i></i><i class="on"></i></div><div class="ri-main"><b></b><span></span><span></span><span class="w70"></span></div></div></div>
+      <div class="ref__why">Понятная структура модуля и поиск в шапке: не нужно листать курс.</div>
+      <div class="ref__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="ref" style="left:466px;top:1432px">
+      <div class="ref__name">Coursera</div>
+      <div class="ref__pattern">Прогресс-бар курса и виджет дедлайнов</div>
+      <div class="ref__box"><div class="ri ri--col"><div class="ri-bar"><b style="width:64%"></b></div><div class="ri-cards"><span></span><span></span><span></span></div></div></div>
+      <div class="ref__why">Видно, сколько пройдено и что горит по срокам — решение для P2.</div>
+      <div class="ref__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="ref" style="left:842px;top:1432px">
+      <div class="ref__name">Google Classroom</div>
+      <div class="ref__pattern">Список «Сделать» со статусами и сроками</div>
+      <div class="ref__box"><div class="ri ri--col"><div class="ri-row"><i></i><em></em><u class="r"></u></div><div class="ri-row"><i></i><em></em><u class="a"></u></div><div class="ri-row"><i></i><em></em><u class="g"></u></div></div></div>
+      <div class="ref__why">Все задания курса в одном экране со статусами — решение для P2/P3.</div>
+      <div class="ref__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="ref" style="left:90px;top:1762px">
+      <div class="ref__name">Stepik</div>
+      <div class="ref__pattern">Статусы и дедлайны прямо в карточке задания</div>
+      <div class="ref__box"><div class="ri-grid"><span></span><span class="tall"></span><span></span><span></span></div></div>
+      <div class="ref__why">Метки «сдано / просрочено» видны без открытия задания.</div>
+      <div class="ref__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="ref" style="left:466px;top:1762px">
+      <div class="ref__name">Duolingo</div>
+      <div class="ref__pattern">Микро-прогресс и серия занятий</div>
+      <div class="ref__box"><div class="ri ri--col"><div class="ri-dots"><i></i><i></i><i></i><i></i><i class="off"></i></div><div class="ri-bar"><b style="width:45%"></b></div></div></div>
+      <div class="ref__why">Мотивирует возвращаться; прогресс дробный, а не «всё или ничего».</div>
+      <div class="ref__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="ref" style="left:842px;top:1762px">
+      <div class="ref__name">Яндекс Практикум</div>
+      <div class="ref__pattern">Модули с оглавлением и процентом готовности</div>
+      <div class="ref__box"><div class="ri ri--col"><div class="ri-row"><i></i><em></em></div><div class="ri-bar"><b style="width:72%"></b></div><div class="ri-dots"><i></i><i></i><i class="off"></i></div></div></div>
+      <div class="ref__why">Навигация по разделам курса — решение для P1.</div>
+      <div class="ref__author">— Морозов И. С.</div>
+    </div>
+<div class="frame" style="left:1300px;top:150px;width:2000px;height:1600px"></div>
+<div class="frame__title" style="left:1300px;top:120px">3 · TO-BE — экраны нового функционала</div>
+<div class="frame__note" style="left:2540px;top:122px">схематично · стрелками показаны переходы</div>
+
+    <div class="screen" style="left:1352px;top:380px">
+      <div class="screen__body">
+        <div class="screen__tag">S1</div>
+        <div class="wf-bar"><span class="wf-logo"></span><span class="wf-search"></span><span class="wf-ava"></span></div>
+<div class="wf-body">
+  <div class="wf-h1">Информатика · 1 курс</div>
+  <div class="wf-progress"><div class="wf-progress__fill" style="width:62%"></div></div>
+  <div class="wf-meta">пройдено 62 % · 8 из 13 элементов</div>
+  <div class="wf-card wf-card--accent">
+    <div class="wf-kicker">продолжить</div>
+    <div class="wf-line wf-line--bold"></div>
+    <div class="wf-line wf-line--short"></div>
+    <div class="wf-btn">Открыть ЛР 8</div>
+  </div>
+  <div class="wf-card">
+    <div class="wf-kicker">дедлайны</div>
+    <div class="wf-row"><span class="wf-dot wf-dot--red"></span><span class="wf-line"></span><span class="wf-chip wf-chip--red">2 дня</span></div>
+    <div class="wf-row"><span class="wf-dot wf-dot--amber"></span><span class="wf-line"></span><span class="wf-chip">5 дней</span></div>
+    <div class="wf-row"><span class="wf-dot wf-dot--green"></span><span class="wf-line"></span><span class="wf-chip wf-chip--green">ок</span></div>
+  </div>
+  <div class="wf-tabs"><span class="is-on">Задания</span><span>Лекции</span><span>Ресурсы</span></div>
+</div>
+      </div>
+      <div class="screen__cap"><b>Дашборд курса</b><span>Прогресс, дедлайн-виджет, «продолжить» и поиск</span></div>
+    </div>
+
+    <div class="screen" style="left:1846px;top:380px">
+      <div class="screen__body">
+        <div class="screen__tag">S2</div>
+        <div class="wf-bar"><span class="wf-logo"></span><span class="wf-search"></span><span class="wf-ava"></span></div>
+<div class="wf-body">
+  <div class="wf-h1">Задания курса</div>
+  <div class="wf-filters"><span class="wf-chip is-on">Все</span><span class="wf-chip">К сдаче</span><span class="wf-chip">Проверено</span></div>
+  <div class="wf-section">Раздел 1. Цифровая коммуникация</div>
+  <div class="wf-item"><span class="wf-line"></span><span class="wf-chip wf-chip--green">сдано</span></div>
+  <div class="wf-item"><span class="wf-line"></span><span class="wf-chip wf-chip--green">сдано</span></div>
+  <div class="wf-section">Раздел 2. Тексты и таблицы</div>
+  <div class="wf-item"><span class="wf-line"></span><span class="wf-chip wf-chip--amber">черновик</span></div>
+  <div class="wf-item"><span class="wf-line"></span><span class="wf-chip wf-chip--red">не сдано</span></div>
+  <div class="wf-section">Раздел 3. Сайты и процессы</div>
+  <div class="wf-item"><span class="wf-line"></span><span class="wf-chip wf-chip--red">не сдано</span></div>
+  <div class="wf-item"><span class="wf-line"></span><span class="wf-chip">нет срока</span></div>
+</div>
+      </div>
+      <div class="screen__cap"><b>Список заданий</b><span>Группировка по разделам, статусы, фильтры</span></div>
+    </div>
+
+    <div class="screen" style="left:2340px;top:380px">
+      <div class="screen__body">
+        <div class="screen__tag">S3</div>
+        <div class="wf-bar"><span class="wf-logo"></span><span class="wf-search"></span><span class="wf-ava"></span></div>
+<div class="wf-body">
+  <div class="wf-crumb">Курс → Раздел 3 → ЛР 8</div>
+  <div class="wf-h1">ЛР 8. Схема бизнес-процесса</div>
+  <div class="wf-badges"><span class="wf-chip wf-chip--red">до 12 дек</span><span class="wf-chip">10 баллов</span></div>
+  <div class="wf-card">
+    <div class="wf-kicker">что нужно сделать</div>
+    <div class="wf-line"></div><div class="wf-line"></div><div class="wf-line wf-line--short"></div>
+  </div>
+  <div class="wf-drop">перетащите файл или выберите</div>
+  <div class="wf-btn">Отправить работу</div>
+  <div class="wf-kicker">попытки</div>
+  <div class="wf-row"><span class="wf-line wf-line--short"></span><span class="wf-chip">1 из 3</span></div>
+</div>
+      </div>
+      <div class="screen__cap"><b>Карточка задания</b><span>Срок, критерии, загрузка файла, история попыток</span></div>
+    </div>
+
+    <div class="screen" style="left:2834px;top:380px">
+      <div class="screen__body">
+        <div class="screen__tag">S4</div>
+        <div class="wf-bar"><span class="wf-logo"></span><span class="wf-search"></span><span class="wf-ava"></span></div>
+<div class="wf-body">
+  <div class="wf-h1">Результат</div>
+  <div class="wf-grade"><span class="wf-grade__num">9</span><span class="wf-grade__of">/ 10</span></div>
+  <div class="wf-card">
+    <div class="wf-kicker">комментарий преподавателя</div>
+    <div class="wf-line"></div><div class="wf-line"></div><div class="wf-line wf-line--short"></div>
+  </div>
+  <div class="wf-kicker">прогресс по курсу</div>
+  <div class="wf-progress"><div class="wf-progress__fill" style="width:78%"></div></div>
+  <div class="wf-chart"><span style="height:40%"></span><span style="height:65%"></span><span style="height:52%"></span><span style="height:88%"></span><span style="height:70%"></span><span style="height:95%"></span></div>
+</div>
+      </div>
+      <div class="screen__cap"><b>Результат и прогресс</b><span>Оценка, комментарий преподавателя, попытки</span></div>
+    </div>
+
+    <div class="screen" style="left:1352px;top:1120px;width:300px;height:548px">
+      <div class="screen__body">
+        <div class="screen__tag">S5</div>
+        <div class="wf-bar"><span class="wf-logo"></span><span class="wf-search"></span><span class="wf-ava"></span></div>
+<div class="wf-body wf-body--phone">
+  <div class="wf-h1 wf-h1--sm">Курс</div>
+  <div class="wf-progress"><div class="wf-progress__fill" style="width:62%"></div></div>
+  <div class="wf-card"><div class="wf-kicker">продолжить</div><div class="wf-line wf-line--bold"></div><div class="wf-btn">ЛР 8</div></div>
+  <div class="wf-card"><div class="wf-row"><span class="wf-dot wf-dot--red"></span><span class="wf-line"></span></div></div>
+  <div class="wf-card"><div class="wf-row"><span class="wf-dot wf-dot--green"></span><span class="wf-line"></span></div></div>
+  <div class="wf-nav"><span class="is-on"></span><span></span><span></span><span></span></div>
+</div>
+      </div>
+      <div class="screen__cap"><b>Мобильная версия</b><span>нижняя навигация, карточки, крупные кнопки</span></div>
+    </div>
+
+    <div class="note" style="left:1720px;top:1096px">
+      <b>Как читать доску</b>
+      Слева — что не устраивает в текущей версии СДО (стикеры P1–P3, приоритет по
+      влиянию на учёбу). В центре — приёмы, подсмотренные у других продуктов.
+      Справа — предложенные экраны: от дашборда курса до мобильной версии.
+      <div class="note__author">— Морозов И. С.</div>
+    </div>
+
+    <div class="legend" style="left:1720px;top:1330px">
+      <div class="legend__title">Легенда</div>
+      <div class="legend__grid">
+        <div class="legend__row"><span class="lg-dot lg-dot--y"></span>P1 — мешает сдавать работы</div>
+        <div class="legend__row"><span class="lg-dot lg-dot--o"></span>P2 — замедляет навигацию</div>
+        <div class="legend__row"><span class="lg-dot lg-dot--p"></span>P3 — косметика и удобство</div>
+        <div class="legend__row"><span class="lg-dot lg-dot--b"></span>мобильный опыт</div>
+        <div class="legend__row"><span class="lg-dot lg-dot--g"></span>тема оформления</div>
+        <div class="legend__row"><span class="lg-dot lg-dot--w"></span>S1…S5 — новые экраны</div>
+      </div>
+    </div>
+
+  <svg class="wires" width="3400" height="2270" viewBox="0 0 3400 2270">
+    <defs>
+      <marker id="ah" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="7"
+              markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 12 6 L 0 12 z" fill="#3f4753"/>
+      </marker>
+    </defs>
+    <path d="M 1756 654 C 1798.0 654, 1798.0 654.0, 1840 654" fill="none" stroke="#3f4753" stroke-width="2.4" marker-end="url(#ah)" /><path d="M 2250 654 C 2292.0 654, 2292.0 654.0, 2334 654" fill="none" stroke="#3f4753" stroke-width="2.4" marker-end="url(#ah)" /><path d="M 2744 654 C 2786.0 654, 2786.0 654.0, 2828 654" fill="none" stroke="#3f4753" stroke-width="2.4" marker-end="url(#ah)" /><path d="M 1388 972 C 1435.0 998, 1435.0 1067.0, 1482 1110" fill="none" stroke="#3f4753" stroke-width="2.4" marker-end="url(#ah)" />
+  </svg>
+</div></body></html>

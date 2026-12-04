@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лабораторные работы 6–8 · Информатика</title>
+<meta name="description" content="Лабораторные работы 6–8 по дисциплине «Информатика»: доска с референсами, сайт кофейни и BPMN-схема бизнес-процесса.">
+<style>
+:root{--ink:#1f2328;--muted:#6b7280;--line:#e5e7eb;--accent:#4a6cf7;--bg:#f7f7f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+     font:16px/1.6 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 24px 72px}
+.eyebrow{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:38px;line-height:1.15;margin:10px 0 12px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);
+      border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;
+      transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(16,24,40,.10)}
+.card__img{aspect-ratio:16/10;background:#ecebe8 center/cover no-repeat}
+.card__body{padding:18px 20px 20px}
+.card__tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.card__title{font-size:19px;margin:6px 0 6px;font-weight:650}
+.card__text{font-size:14px;color:var(--muted);margin:0}
+footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);
+       font-size:14px;color:var(--muted)}
+footer a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Информатика · группа 4629</p>
+  <h1>Лабораторные работы 6–8</h1>
+  <p class="lead">Три работы, выполненные вручную: доска с анализом интерфейса,
+  сайт-визитка кофейни и схема бизнес-процесса в нотации BPMN 2.0.
+  Отчёты оформлены по ГОСТ 7.32–2017 и ГОСТ 2.105–2019.</p>
+
+  <div class="grid">
+    <a class="card" href="board/">
+      <div class="card__img" style="background-image:url(thumbs/board.jpg)"></div>
+      <div class="card__body">
+        <span class="card__tag">Лабораторная 6</span>
+        <h2 class="card__title">Общее рабочее пространство</h2>
+        <p class="card__text">Доска в формате Miro: разбор текущего интерфейса СДО,
+        референсы и экраны нового функционала.</p>
+      </div>
+    </a>
+
+    <a class="card" href="coffee/">
+      <div class="card__img" style="background-image:url(thumbs/coffee.jpg)"></div>
+      <div class="card__body">
+        <span class="card__tag">Лабораторная 7</span>
+        <h2 class="card__title">Сайт-визитка кофейни «ПАР»</h2>
+        <p class="card__text">Адаптивный лендинг, свёрстанный вручную: меню,
+        галерея с лайтбоксом и форма с проверкой полей.</p>
+      </div>
+    </a>
+
+    <a class="card" href="bpmn/credit_process.svg">
+      <div class="card__img" style="background-image:url(thumbs/bpmn.jpg)"></div>
+      <div class="card__body">
+        <span class="card__tag">Лабораторная 8</span>
+        <h2 class="card__title">Схема бизнес-процесса</h2>
+        <p class="card__text">Модель оформления кредита физическому лицу в нотации
+        BPMN 2.0: 33 элемента, три пула, четыре дорожки.</p>
+      </div>
+    </a>
+  </div>
+
+  <footer>
+    Морозов И. С., группа 4629 · 2026 · исходники и отчёты:
+    <a href="bpmn/credit_process.bpmn">модель BPMN</a>
+  </footer>
+</div>
+</body>
+</html>
